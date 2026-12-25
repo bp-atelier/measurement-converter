@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Themes — Pastel Light (Default) & Serene Dim Dark
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Background canvas */
+  --bg-base: #f7f3fc;
+  --bg-gradient-1: rgba(255, 214, 224, 0.55);
+  --bg-gradient-2: rgba(202, 228, 255, 0.55);
+  --bg-gradient-3: rgba(215, 245, 228, 0.45);
+
+  /* Soft surfaces */
+  --surface-card: rgba(255, 255, 255, 0.78);
+  --surface-card-strong: rgba(255, 255, 255, 0.92);
+  --surface-pill: rgba(255, 255, 255, 0.72);
+  --surface-pill-hover: rgba(255, 255, 255, 0.96);
+  --surface-input: rgba(247, 244, 252, 0.9);
+  --surface-output: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(241, 245, 255, 0.92) 55%,
+    rgba(255, 240, 246, 0.9) 100%
+  );
+  --surface-modal: #fcfaff;
+  --surface-backdrop: rgba(44, 38, 56, 0.28);
+
+  /* Borders & subtle glossy sheen */
+  --border-soft: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(114, 102, 148, 0.14);
+  --border-focus: rgba(94, 114, 200, 0.52);
+
+  /* Typography */
+  --text-primary: #2b2638;
+  --text-secondary: #625a75;
+  --text-muted: #8a829d;
+
+  /* Accents */
+  --accent: #5c72c9;
+  --accent-soft: rgba(92, 114, 201, 0.12);
+  --accent-hover: #4d62ba;
+  --accent-contrast: #ffffff;
+  --accent-warm: #e694a6;
+  --accent-mint: #5ea88d;
+  --shimmer-color: rgba(92, 114, 201, 0.2);
+
+  /* Soft shadows */
+  --shadow-card:
+    0 20px 50px -18px rgba(84, 72, 128, 0.18),
+    0 4px 14px -4px rgba(84, 72, 128, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-pill:
+    0 6px 16px -6px rgba(84, 72, 128, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-pill-active:
+    0 8px 20px -6px rgba(92, 114, 201, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --shadow-input-inset:
+    inset 0 2px 6px rgba(84, 72, 128, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-swap:
+    0 10px 24px -8px rgba(92, 114, 201, 0.28),
+    0 2px 6px rgba(84, 72, 128, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-modal:
+    0 24px 60px -12px rgba(44, 38, 56, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Background canvas — serene dim Gothic slate/charcoal */
+  --bg-base: #131218;
+  --bg-gradient-1: rgba(58, 66, 92, 0.28);
+  --bg-gradient-2: rgba(74, 52, 62, 0.22);
+  --bg-gradient-3: rgba(42, 64, 66, 0.22);
+
+  /* Soft velvet surfaces */
+  --surface-card: rgba(29, 28, 36, 0.84);
+  --surface-card-strong: rgba(36, 35, 45, 0.94);
+  --surface-pill: rgba(41, 39, 51, 0.82);
+  --surface-pill-hover: rgba(52, 50, 65, 0.94);
+  --surface-input: rgba(20, 19, 26, 0.85);
+  --surface-output: linear-gradient(
+    145deg,
+    rgba(35, 34, 45, 0.96) 0%,
+    rgba(28, 31, 41, 0.94) 55%,
+    rgba(37, 30, 38, 0.92) 100%
+  );
+  --surface-modal: #1c1b23;
+  --surface-backdrop: rgba(8, 7, 12, 0.68);
+
+  /* Borders & subtle moonlight sheen */
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(210, 206, 224, 0.1);
+  --border-focus: rgba(164, 184, 219, 0.45);
+
+  /* Typography */
+  --text-primary: #eae6f0;
+  --text-secondary: #a8a2b5;
+  --text-muted: #787285;
+
+  /* Accents — moonlight silver-blue & dusty rose */
+  --accent: #9ab2d9;
+  --accent-soft: rgba(154, 178, 217, 0.14);
+  --accent-hover: #b2c5e5;
+  --accent-contrast: #13141c;
+  --accent-warm: #c997a1;
+  --accent-mint: #7eb5a2;
+  --shimmer-color: rgba(154, 178, 217, 0.18);
+
+  /* Soft deep shadows */
+  --shadow-card:
+    0 24px 60px -16px rgba(0, 0, 0, 0.62),
+    0 4px 16px -4px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-pill:
+    0 6px 16px -6px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-pill-active:
+    0 8px 20px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-input-inset:
+    inset 0 2px 8px rgba(0, 0, 0, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-swap:
+    0 12px 28px -8px rgba(0, 0, 0, 0.58),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal:
+    0 28px 70px -10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}

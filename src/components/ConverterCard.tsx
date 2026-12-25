@@ -1,0 +1,154 @@
+import type { UnitDefinition } from '../data/units';
+import { useRollingNumber } from '../hooks/useRollingNumber';
+import { formatNumber } from '../utils/convert';
+
+interface ConverterCardProps {
+  inputValue: string;
+  onInputChange: (nextValue: string) => void;
+  sourceUnit: UnitDefinition;
+  targetUnit: UnitDefinition;
+  convertedValue: number | null;
+  onOpenSourcePicker: () => void;
+  onOpenTargetPicker: () => void;
+  onSwapUnits: () => void;
+  swapCount: number;
+}
+
+export function ConverterCard({
+  inputValue,
+  onInputChange,
+  sourceUnit,
+  targetUnit,
+  convertedValue,
+  onOpenSourcePicker,
+  onOpenTargetPicker,
+  onSwapUnits,
+  swapCount,
+}: ConverterCardProps) {
+  const safeTarget = convertedValue ?? 0;
+  const rollingValue = useRollingNumber(safeTarget, 320);
+  const shimmerKey = `${sourceUnit.id}-${targetUnit.id}-${convertedValue ?? 'empty'}`;
+
+  const handleClear = () => {
+    onInputChange('');
+  };
+
+  return (
+    <section className="converter-card" aria-label="Unit converter">
+      {/* Source zone */}
+      <div className="converter-zone source-zone">
+        <div className="zone-header">
+          <label htmlFor="source-value-input" className="zone-label">
+            From
+          </label>
+          <button
+            id="source-unit-pill"
+            type="button"
+            className="unit-pill"
+            onClick={onOpenSourcePicker}
+            aria-label={`Source unit: ${sourceUnit.name} (${sourceUnit.symbol}). Click to change.`}
+          >
+            <span className="unit-pill-emoji" aria-hidden="true">
+              {sourceUnit.emoji}
+            </span>
+            <span className="unit-pill-name">{sourceUnit.name}</span>
+            <span className="unit-pill-symbol">{sourceUnit.symbol}</span>
+            <span className="unit-pill-chevron" aria-hidden="true">
+              ▾
+            </span>
+          </button>
+        </div>
+
+        <div className="source-input-wrap">
+          <input
+            id="source-value-input"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            spellCheck={false}
+            className="source-input"
+            placeholder="0"
+            value={inputValue}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (/^-?\d*\.?\d*$/.test(next) || next === '') {
+                onInputChange(next);
+              }
+            }}
+            aria-label={`Enter value in ${sourceUnit.plural}`}
+          />
+          {inputValue !== '' && (
+            <button
+              id="clear-input-btn"
+              type="button"
+              className="clear-btn"
+              onClick={handleClear}
+              aria-label="Clear input value"
+              title="Clear"
+            >
+              ×
+            </button>
+          )}
+          <span className="input-unit-tag" aria-hidden="true">
+            {sourceUnit.symbol}
+          </span>
+        </div>
+      </div>
+
+      {/* Swap divider */}
+      <div className="swap-row">
+        <div className="swap-line" aria-hidden="true" />
+        <button
+          id="swap-units-btn"
+          type="button"
+          className="swap-btn"
+          onClick={onSwapUnits}
+          aria-label={`Swap ${sourceUnit.name} and ${targetUnit.name}`}
+          title="Swap units"
+        >
+          <span
+            className="swap-icon"
+            style={{ transform: `rotate(${swapCount * 180}deg)` }}
+            aria-hidden="true"
+          >
+            ⇄
+          </span>
+        </button>
+        <div className="swap-line" aria-hidden="true" />
+      </div>
+
+      {/* Target output zone */}
+      <div className="converter-zone output-zone">
+        {convertedValue !== null && (
+          <span key={shimmerKey} className="shimmer-overlay" aria-hidden="true" />
+        )}
+        <div className="zone-header">
+          <span className="zone-label">Equals</span>
+          <button
+            id="target-unit-pill"
+            type="button"
+            className="unit-pill"
+            onClick={onOpenTargetPicker}
+            aria-label={`Target unit: ${targetUnit.name} (${targetUnit.symbol}). Click to change.`}
+          >
+            <span className="unit-pill-emoji" aria-hidden="true">
+              {targetUnit.emoji}
+            </span>
+            <span className="unit-pill-name">{targetUnit.name}</span>
+            <span className="unit-pill-symbol">{targetUnit.symbol}</span>
+            <span className="unit-pill-chevron" aria-hidden="true">
+              ▾
+            </span>
+          </button>
+        </div>
+
+        <div className="output-display" role="status" aria-live="polite" aria-atomic="true">
+          <span className={`output-number ${convertedValue === null ? 'is-empty' : ''}`}>
+            {convertedValue === null ? '—' : formatNumber(rollingValue)}
+          </span>
+          <span className="output-unit-symbol">{targetUnit.symbol}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
