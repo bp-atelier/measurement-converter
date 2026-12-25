@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { UnitDefinition } from '../data/units';
 import { useRollingNumber } from '../hooks/useRollingNumber';
 import { formatNumber } from '../utils/convert';
@@ -33,12 +34,15 @@ export function ConverterCard({
   onScaleInput,
   isMasked = false,
 }: ConverterCardProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const safeTarget = convertedValue ?? 0;
   const rollingValue = useRollingNumber(safeTarget, 320);
   const shimmerKey = `${sourceUnit.id}-${targetUnit.id}-${convertedValue ?? 'empty'}`;
 
   const handleClear = () => {
     onInputChange('');
+    // Keep the keyboard open if already open, or bring it up if closed on mobile
+    inputRef.current?.focus();
   };
 
   return (
@@ -69,6 +73,7 @@ export function ConverterCard({
 
         <div className="source-input-wrap">
           <input
+            ref={inputRef}
             id="source-value-input"
             type="text"
             inputMode="decimal"
@@ -90,6 +95,7 @@ export function ConverterCard({
               id="clear-input-btn"
               type="button"
               className="clear-btn"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={handleClear}
               aria-label="Clear input value"
               title="Clear"

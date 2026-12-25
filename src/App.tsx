@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AboutModal } from './components/AboutModal';
 import { CategoryPickerModal } from './components/CategoryPickerModal';
 import { CategoryPills } from './components/CategoryPills';
 import { ComparisonBadge } from './components/ComparisonBadge';
@@ -38,10 +39,17 @@ function makePairKey(category: CategoryId, sourceUnitId: string, targetUnitId: s
   return `${category}:${sourceUnitId}:${targetUnitId}`;
 }
 
+/** Formats a numeric value without thousands commas so it stays valid inside the editable input. */
+function formatEditableValue(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  const normalized = Math.abs(value) < 1e-12 ? 0 : value;
+  if (normalized === 0) return '0';
+  const decimals = Math.abs(normalized) < 0.001 ? 6 : 4;
+  return normalized.toFixed(decimals).replace(/\.?0+$/, '');
+}
+
 export function App() {
   const [theme, setTheme] = useLocalStorage<ThemeMode>('pip-scale-theme', 'light');
-  const [includeFun, setIncludeFun] = useLocalStorage<boolean>('pip-scale-fun-units', true);
-  const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('pip-scale-sound', false);
   const [guessStreak, setGuessStreak] = useLocalStorage<number>('pip-scale-guess-streak', 0);
   const [recentPairs, setRecentPairs] = useLocalStorage<RecentPair[]>('pip-scale-recent-pairs', []);
 
@@ -51,6 +59,7 @@ export function App() {
   const [inputValue, setInputValue] = useState<string>(CATEGORY_MAP.weight.defaultValue);
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState<boolean>(false);
+  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
   const [swapCount, setSwapCount] = useState<number>(0);
 
   const [guessMode, setGuessMode] = useState<boolean>(false);
@@ -78,15 +87,16 @@ export function App() {
     return convert(numericInput, sourceUnit.id, targetUnit.id);
   }, [mode, numericInput, sourceUnit, targetUnit]);
 
+  // Fun Units always ON per updated preference
   const comparison = useMemo(() => {
     if (mode !== 'standard' || numericInput === null || !sourceUnit) return null;
     try {
       const baseValue = toBase(numericInput, sourceUnit.id);
-      return pickBestComparison(category, baseValue, includeFun);
+      return pickBestComparison(category, baseValue, true);
     } catch {
       return null;
     }
-  }, [mode, category, numericInput, sourceUnit, includeFun]);
+  }, [mode, category, numericInput, sourceUnit]);
 
   const showMultipliers = category === 'weight' || category === 'volume';
   const activePairKey = sourceUnit && targetUnit
@@ -108,21 +118,13 @@ export function App() {
 
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-    playTick(soundEnabled);
+    playTick();
   };
 
   const handleToggleGuessMode = () => {
     setGuessMode((prev) => !prev);
     setGuessRevealed(false);
-    playTick(soundEnabled);
-  };
-
-  const handleToggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) playTick(true);
-      return next;
-    });
+    playTick();
   };
 
   const handleSelectCategory = (nextCategory: CategoryId) => {
@@ -135,17 +137,21 @@ export function App() {
     setPickerTarget(null);
     setGuessRevealed(false);
     pushRecentPair(nextCategory, defaults.defaultSourceId, defaults.defaultTargetId);
-    playTick(soundEnabled);
+    playTick();
   };
 
+  // Swap both units AND values so e.g. 100 USD -> 9295 INR flips to 9295 INR -> 100 USD
   const handleSwapUnits = () => {
     if (!sourceUnit || !targetUnit) return;
+    if (convertedValue !== null && !(guessMode && !guessRevealed)) {
+      setInputValue(formatEditableValue(convertedValue));
+    }
     setSourceUnitId(targetUnit.id);
     setTargetUnitId(sourceUnit.id);
     setSwapCount((count) => count + 1);
     setGuessRevealed(false);
     pushRecentPair(category, targetUnit.id, sourceUnit.id);
-    playSwap(soundEnabled);
+    playSwap();
   };
 
   const handleScaleInput = (multiplier: number) => {
@@ -153,7 +159,7 @@ export function App() {
     const scaled = Math.round(base * multiplier * 10000) / 10000;
     setInputValue(String(scaled));
     setGuessRevealed(false);
-    playTick(soundEnabled);
+    playTick();
   };
 
   const handleSelectUnit = (unitId: string) => {
@@ -171,7 +177,7 @@ export function App() {
     setTargetUnitId(nextTarget);
     setGuessRevealed(false);
     pushRecentPair(category, nextSource, nextTarget);
-    playTick(soundEnabled);
+    playTick();
   };
 
   const handlePromoteTarget = (unitId: string) => {
@@ -179,7 +185,7 @@ export function App() {
     setTargetUnitId(unitId);
     setGuessRevealed(false);
     pushRecentPair(category, sourceUnit.id, unitId);
-    playTick(soundEnabled);
+    playTick();
   };
 
   const handleSelectRecentPair = (pair: RecentPair) => {
@@ -188,19 +194,19 @@ export function App() {
     setTargetUnitId(pair.targetUnitId);
     setInputValue(CATEGORY_MAP[pair.category].defaultValue);
     setGuessRevealed(false);
-    playTick(soundEnabled);
+    playTick();
   };
 
   const handleGuessReveal = (tier: GuessTier) => {
     setGuessRevealed(true);
     if (tier === 'spot-on') {
       setGuessStreak((s) => s + 1);
-      playSpotOnChime(soundEnabled);
+      playSpotOnChime();
     } else if (tier === 'close') {
-      playWarmChime(soundEnabled);
+      playWarmChime();
     } else {
       setGuessStreak(0);
-      playTick(soundEnabled);
+      playTick();
     }
   };
 
@@ -216,15 +222,20 @@ export function App() {
         onToggleTheme={handleToggleTheme}
         guessMode={guessMode}
         onToggleGuessMode={handleToggleGuessMode}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
+        onOpenAbout={() => {
+          setIsAboutOpen(true);
+          playTick();
+        }}
       />
 
       <main className="main-content">
         <CategoryPills
           activeCategory={category}
           onSelectCategory={handleSelectCategory}
-          onOpenMore={() => setIsCategoryPickerOpen(true)}
+          onOpenMore={() => {
+            setIsCategoryPickerOpen(true);
+            playTick();
+          }}
         />
 
         {recentPairs.length > 0 && (
@@ -267,14 +278,7 @@ export function App() {
               />
             )}
 
-            <ComparisonBadge
-              comparison={comparison}
-              includeFun={includeFun}
-              onToggleFun={() => {
-                setIncludeFun((prev) => !prev);
-                playTick(soundEnabled);
-              }}
-            />
+            <ComparisonBadge comparison={comparison} />
 
             <TactileScrubber
               category={category}
@@ -317,6 +321,11 @@ export function App() {
         activeCategory={category}
         onSelectCategory={handleSelectCategory}
         onClose={() => setIsCategoryPickerOpen(false)}
+      />
+
+      <AboutModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
       />
 
       {mode === 'standard' && sourceUnit && targetUnit && (

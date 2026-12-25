@@ -5,8 +5,7 @@ interface HeaderBarProps {
   onToggleTheme: () => void;
   guessMode: boolean;
   onToggleGuessMode: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
+  onOpenAbout: () => void;
 }
 
 export function HeaderBar({
@@ -14,8 +13,7 @@ export function HeaderBar({
   onToggleTheme,
   guessMode,
   onToggleGuessMode,
-  soundEnabled,
-  onToggleSound,
+  onOpenAbout,
 }: HeaderBarProps) {
   const isDark = theme === 'dark';
 
@@ -38,27 +36,13 @@ export function HeaderBar({
           className={`icon-pill-btn icon-only-mobile ${guessMode ? 'is-active' : ''}`}
           onClick={onToggleGuessMode}
           aria-pressed={guessMode}
-          aria-label={guessMode ? 'Turn off Guess Mode' : 'Turn on Guess Mode'}
-          title={guessMode ? 'Guess Mode ON' : 'Make a Guess'}
+          aria-label={guessMode ? 'Turn off Make a Guess mode' : 'Turn on Make a Guess mode'}
+          title={guessMode ? 'Make a Guess ON' : 'Make a Guess'}
         >
           <span className="icon-pill-emoji" aria-hidden="true">
-            🎲
+            🕹️
           </span>
           <span className="icon-pill-label">Guess</span>
-        </button>
-
-        <button
-          id="sound-toggle-btn"
-          type="button"
-          className={`icon-pill-btn icon-square-btn ${soundEnabled ? 'is-active' : ''}`}
-          onClick={onToggleSound}
-          aria-pressed={soundEnabled}
-          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-          title={soundEnabled ? 'Sound ON' : 'Sound muted'}
-        >
-          <span className="icon-pill-emoji" aria-hidden="true">
-            {soundEnabled ? '🔊' : '🔇'}
-          </span>
         </button>
 
         <button
@@ -73,6 +57,20 @@ export function HeaderBar({
             {isDark ? '☀️' : '🌙'}
           </span>
           <span className="icon-pill-label">{isDark ? 'Light' : 'Dark'}</span>
+        </button>
+
+        <button
+          id="about-btn"
+          type="button"
+          className="icon-pill-btn icon-square-btn"
+          onClick={onOpenAbout}
+          aria-haspopup="dialog"
+          aria-label="About Pip & Scale"
+          title="About"
+        >
+          <span className="icon-pill-emoji info-icon-glyph" aria-hidden="true">
+            i
+          </span>
         </button>
       </div>
     </header>

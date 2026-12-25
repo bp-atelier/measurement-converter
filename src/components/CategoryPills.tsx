@@ -42,25 +42,35 @@ export function CategoryPills({
         );
       })}
 
-      <button
-        id="category-pill-more"
-        type="button"
-        className={`category-pill more-pill ${isCustomActive ? 'is-active' : ''}`}
-        onClick={onOpenMore}
-        aria-haspopup="dialog"
-        aria-label={
-          isCustomActive
-            ? `Active category: ${customCategory.label}. Open all categories.`
-            : 'Open all measurement categories'
-        }
-      >
-        <span className="category-pill-emoji" aria-hidden="true">
-          {isCustomActive ? customCategory.emoji : '⊞'}
-        </span>
-        <span className="category-pill-label">
-          {isCustomActive ? customCategory.shortLabel ?? customCategory.label.split(' ')[0] : 'More'}
-        </span>
-      </button>
+      <div className={`more-pill-wrap ${isCustomActive ? 'has-stack-hint' : ''}`}>
+        <button
+          id="category-pill-more"
+          type="button"
+          className={`category-pill more-pill ${isCustomActive ? 'is-active is-floating' : ''}`}
+          onClick={onOpenMore}
+          aria-haspopup="dialog"
+          aria-label={
+            isCustomActive
+              ? `Active category: ${customCategory.label}. Tap to browse all categories.`
+              : 'Open all measurement categories'
+          }
+          title={isCustomActive ? `${customCategory.label} — tap for more categories` : 'More categories'}
+        >
+          <span className="category-pill-emoji" aria-hidden="true">
+            {isCustomActive ? customCategory.emoji : '⊞'}
+          </span>
+          <span className="category-pill-label">
+            {isCustomActive
+              ? customCategory.shortLabel ?? customCategory.label.split(' ')[0]
+              : 'More'}
+          </span>
+          {isCustomActive && (
+            <span className="more-pill-chevron" aria-hidden="true">
+              ▾
+            </span>
+          )}
+        </button>
+      </div>
     </nav>
   );
 }

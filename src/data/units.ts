@@ -1,3 +1,5 @@
+import currencySnapshot from './currencies.json';
+
 export type CategoryGroupId =
   | 'everyday'
   | 'engineering'
@@ -151,7 +153,7 @@ export const CATEGORIES: CategoryDefinition[] = [
 
   // Practical & Lifestyle
   { id: 'fuelEconomy', group: 'lifestyle', label: 'Fuel Economy', emoji: '⛽', baseUnitId: 'kmL', defaultSourceId: 'kmL', defaultTargetId: 'L100km', defaultValue: '15', note: 'Supports inverse conversion between L/100km and km/L or mpg.' },
-  { id: 'currency', group: 'lifestyle', label: 'Currency (Offline)', emoji: '💱', baseUnitId: 'USD', defaultSourceId: 'USD', defaultTargetId: 'INR', defaultValue: '100', note: 'Offline approximate reference rates (static snapshot — zero network calls).' },
+  { id: 'currency', group: 'lifestyle', label: 'Currency (Offline)', emoji: '💱', baseUnitId: 'INR', defaultSourceId: 'USD', defaultTargetId: 'INR', defaultValue: '100', note: 'Offline approximate reference rates — static snapshot taken on 25 December 2026.' },
   { id: 'cooking', group: 'lifestyle', label: 'Cooking & Baking', emoji: '🧁', baseUnitId: 'g', defaultSourceId: 'cook_cup', defaultTargetId: 'cook_g', defaultValue: '1', mode: 'cooking', note: 'Ingredient-specific weight ↔ volume conversion (US cups & butter sticks).' },
   { id: 'typography', group: 'lifestyle', label: 'Typography & CSS', emoji: 'Aa', baseUnitId: 'px', defaultSourceId: 'px', defaultTargetId: 'rem', defaultValue: '16', note: 'Uses standard web defaults: 96 dpi and 16px root font size.' },
   { id: 'shoeSize', group: 'lifestyle', label: 'Shoe Sizes', emoji: '👟', baseUnitId: 'US', defaultSourceId: 'US', defaultTargetId: 'EU', defaultValue: '8', mode: 'shoeSize', note: 'Approximate standard lookup chart for Men’s & Women’s sizes.' },
@@ -433,17 +435,6 @@ export const UNITS: UnitDefinition[] = [
   { id: 'mpgUS', category: 'fuelEconomy', name: 'Miles / gal (US)', plural: 'mpg (US)', symbol: 'mpg US', emoji: '🇺🇸', toBaseFactor: 0.425143707 },
   { id: 'mpgUK', category: 'fuelEconomy', name: 'Miles / gal (UK)', plural: 'mpg (UK)', symbol: 'mpg UK', emoji: '🇬🇧', toBaseFactor: 0.35400619 },
 
-  // Offline Currency (approx static USD-based reference snapshot)
-  { id: 'USD', category: 'currency', name: 'US Dollar', plural: 'US Dollars', symbol: 'USD', emoji: '🇺🇸', toBaseFactor: 1 },
-  { id: 'EUR', category: 'currency', name: 'Euro', plural: 'Euros', symbol: 'EUR', emoji: '🇪🇺', toBaseFactor: 1 / 0.92 },
-  { id: 'INR', category: 'currency', name: 'Indian Rupee', plural: 'Indian Rupees', symbol: 'INR', emoji: '🇮🇳', toBaseFactor: 1 / 85.0 },
-  { id: 'GBP', category: 'currency', name: 'British Pound', plural: 'British Pounds', symbol: 'GBP', emoji: '🇬🇧', toBaseFactor: 1 / 0.79 },
-  { id: 'JPY', category: 'currency', name: 'Japanese Yen', plural: 'Japanese Yen', symbol: 'JPY', emoji: '🇯🇵', toBaseFactor: 1 / 156.0 },
-  { id: 'CAD', category: 'currency', name: 'Canadian Dollar', plural: 'Canadian Dollars', symbol: 'CAD', emoji: '🇨🇦', toBaseFactor: 1 / 1.43 },
-  { id: 'AUD', category: 'currency', name: 'Australian Dollar', plural: 'Australian Dollars', symbol: 'AUD', emoji: '🇦🇺', toBaseFactor: 1 / 1.60 },
-  { id: 'BTC', category: 'currency', name: 'Bitcoin (approx)', plural: 'BTC', symbol: 'BTC', emoji: '₿', toBaseFactor: 95_000 },
-  { id: 'ETH', category: 'currency', name: 'Ethereum (approx)', plural: 'ETH', symbol: 'ETH', emoji: '💎', toBaseFactor: 3_400 },
-
   // Typography & CSS (base: px at 96dpi, 16px root)
   { id: 'px', category: 'typography', name: 'Pixel', plural: 'Pixels', symbol: 'px', emoji: '🖥️', toBaseFactor: 1 },
   { id: 'pt', category: 'typography', name: 'Point', plural: 'Points', symbol: 'pt', emoji: '🖨️', toBaseFactor: 96 / 72 },
@@ -453,6 +444,43 @@ export const UNITS: UnitDefinition[] = [
   { id: 'typo_mm', category: 'typography', name: 'Millimeter (print)', plural: 'Millimeters', symbol: 'mm', emoji: '📄', toBaseFactor: 96 / 25.4 },
   { id: 'typo_in', category: 'typography', name: 'Inch (print)', plural: 'Inches', symbol: 'in', emoji: '📐', toBaseFactor: 96 },
 ];
+
+const SPECIAL_CURRENCY_FLAGS: Record<string, string> = {
+  EUR: '🇪🇺',
+  XAF: '🌍',
+  XCD: '🌎',
+  XCG: '🌎',
+  XDR: '🌐',
+  XOF: '🌍',
+  XPF: '🌏',
+};
+
+function currencyFlag(code: string): string {
+  if (SPECIAL_CURRENCY_FLAGS[code]) return SPECIAL_CURRENCY_FLAGS[code];
+  if (code.length < 2) return '💱';
+  const cc = code.slice(0, 2).toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return '💱';
+  return String.fromCodePoint(
+    0x1f1e6 + cc.charCodeAt(0) - 65,
+    0x1f1e6 + cc.charCodeAt(1) - 65,
+  );
+}
+
+// 1 INR -> Target snapshot (166 rows instead of 27,556 pairs; cross rates computed via base INR)
+const CURRENCY_UNITS: UnitDefinition[] = (
+  currencySnapshot.rates as [string, string, number][]
+).map(([code, name, rateFromInr]) => ({
+  id: code,
+  category: 'currency',
+  name,
+  plural: name,
+  symbol: code,
+  emoji: currencyFlag(code),
+  toBaseFactor: rateFromInr > 0 ? 1 / rateFromInr : 1,
+  keywords: [code.toLowerCase(), name.toLowerCase()],
+}));
+
+UNITS.push(...CURRENCY_UNITS);
 
 export const UNIT_MAP: Record<string, UnitDefinition> = Object.fromEntries(
   UNITS.map((unit) => [unit.id, unit]),

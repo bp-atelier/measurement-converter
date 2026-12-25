@@ -94,7 +94,7 @@ export function GuessModePanel({
       )}
 
       <div className="guess-header">
-        <span className="guess-title">🎲 Make a Guess</span>
+        <span className="guess-title">🕹️ Make a Guess</span>
         <span id="guess-streak-badge" className="streak-badge">
           🔥 Streak: {streak}
         </span>

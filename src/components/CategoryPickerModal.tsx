@@ -27,9 +27,14 @@ function CategoryPickerModalInner({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const focusTimer = window.setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 60);
+    const isFinePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    const focusTimer = isFinePointer
+      ? window.setTimeout(() => {
+          searchInputRef.current?.focus();
+        }, 60)
+      : undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -40,7 +45,7 @@ function CategoryPickerModalInner({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      window.clearTimeout(focusTimer);
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
     };
