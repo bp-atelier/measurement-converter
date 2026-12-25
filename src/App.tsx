@@ -3,8 +3,10 @@ import { CategoryPickerModal } from './components/CategoryPickerModal';
 import { CategoryPills } from './components/CategoryPills';
 import { ComparisonBadge } from './components/ComparisonBadge';
 import { ConverterCard } from './components/ConverterCard';
+import { GuessModePanel, type GuessTier } from './components/GuessModePanel';
 import { HeaderBar, type ThemeMode } from './components/HeaderBar';
 import { MultiUnitGrid } from './components/MultiUnitGrid';
+import { RecentPairs, type RecentPair } from './components/RecentPairs';
 import {
   CookingCard,
   NumberBaseCard,
@@ -21,12 +23,28 @@ import {
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { pickBestComparison } from './utils/compare';
 import { convert, parseNumericInput, toBase } from './utils/convert';
+import {
+  playSpotOnChime,
+  playSwap,
+  playTick,
+  playWarmChime,
+} from './utils/sound';
 
 type PickerTarget = 'source' | 'target' | null;
+
+const MAX_RECENT_PAIRS = 5;
+
+function makePairKey(category: CategoryId, sourceUnitId: string, targetUnitId: string): string {
+  return `${category}:${sourceUnitId}:${targetUnitId}`;
+}
 
 export function App() {
   const [theme, setTheme] = useLocalStorage<ThemeMode>('pip-scale-theme', 'light');
   const [includeFun, setIncludeFun] = useLocalStorage<boolean>('pip-scale-fun-units', true);
+  const [soundEnabled, setSoundEnabled] = useLocalStorage<boolean>('pip-scale-sound', false);
+  const [guessStreak, setGuessStreak] = useLocalStorage<number>('pip-scale-guess-streak', 0);
+  const [recentPairs, setRecentPairs] = useLocalStorage<RecentPair[]>('pip-scale-recent-pairs', []);
+
   const [category, setCategory] = useState<CategoryId>('weight');
   const [sourceUnitId, setSourceUnitId] = useState<string>(CATEGORY_MAP.weight.defaultSourceId);
   const [targetUnitId, setTargetUnitId] = useState<string>(CATEGORY_MAP.weight.defaultTargetId);
@@ -34,6 +52,9 @@ export function App() {
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState<boolean>(false);
   const [swapCount, setSwapCount] = useState<number>(0);
+
+  const [guessMode, setGuessMode] = useState<boolean>(false);
+  const [guessRevealed, setGuessRevealed] = useState<boolean>(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -68,9 +89,40 @@ export function App() {
   }, [mode, category, numericInput, sourceUnit, includeFun]);
 
   const showMultipliers = category === 'weight' || category === 'volume';
+  const activePairKey = sourceUnit && targetUnit
+    ? makePairKey(category, sourceUnit.id, targetUnit.id)
+    : '';
+  const isOutputMasked = guessMode && mode === 'standard' && !guessRevealed;
+
+  const pushRecentPair = (cat: CategoryId, src: string, tgt: string) => {
+    if ((CATEGORY_MAP[cat].mode ?? 'standard') !== 'standard') return;
+    const id = makePairKey(cat, src, tgt);
+    setRecentPairs((prev) => {
+      const next: RecentPair[] = [
+        { id, category: cat, sourceUnitId: src, targetUnitId: tgt },
+        ...prev.filter((p) => p.id !== id),
+      ];
+      return next.slice(0, MAX_RECENT_PAIRS);
+    });
+  };
 
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    playTick(soundEnabled);
+  };
+
+  const handleToggleGuessMode = () => {
+    setGuessMode((prev) => !prev);
+    setGuessRevealed(false);
+    playTick(soundEnabled);
+  };
+
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) playTick(true);
+      return next;
+    });
   };
 
   const handleSelectCategory = (nextCategory: CategoryId) => {
@@ -81,6 +133,9 @@ export function App() {
     setTargetUnitId(defaults.defaultTargetId);
     setInputValue(defaults.defaultValue);
     setPickerTarget(null);
+    setGuessRevealed(false);
+    pushRecentPair(nextCategory, defaults.defaultSourceId, defaults.defaultTargetId);
+    playTick(soundEnabled);
   };
 
   const handleSwapUnits = () => {
@@ -88,37 +143,82 @@ export function App() {
     setSourceUnitId(targetUnit.id);
     setTargetUnitId(sourceUnit.id);
     setSwapCount((count) => count + 1);
+    setGuessRevealed(false);
+    pushRecentPair(category, targetUnit.id, sourceUnit.id);
+    playSwap(soundEnabled);
   };
 
   const handleScaleInput = (multiplier: number) => {
     const base = numericInput ?? 1;
     const scaled = Math.round(base * multiplier * 10000) / 10000;
     setInputValue(String(scaled));
+    setGuessRevealed(false);
+    playTick(soundEnabled);
   };
 
   const handleSelectUnit = (unitId: string) => {
     if (!sourceUnit || !targetUnit) return;
+    let nextSource = sourceUnit.id;
+    let nextTarget = targetUnit.id;
     if (pickerTarget === 'source') {
-      if (unitId === targetUnit.id) {
-        setTargetUnitId(sourceUnit.id);
-      }
-      setSourceUnitId(unitId);
+      if (unitId === targetUnit.id) nextTarget = sourceUnit.id;
+      nextSource = unitId;
     } else if (pickerTarget === 'target') {
-      if (unitId === sourceUnit.id) {
-        setSourceUnitId(targetUnit.id);
-      }
-      setTargetUnitId(unitId);
+      if (unitId === sourceUnit.id) nextSource = targetUnit.id;
+      nextTarget = unitId;
     }
+    setSourceUnitId(nextSource);
+    setTargetUnitId(nextTarget);
+    setGuessRevealed(false);
+    pushRecentPair(category, nextSource, nextTarget);
+    playTick(soundEnabled);
   };
 
   const handlePromoteTarget = (unitId: string) => {
-    if (unitId === sourceUnit?.id) return;
+    if (!sourceUnit || unitId === sourceUnit.id) return;
     setTargetUnitId(unitId);
+    setGuessRevealed(false);
+    pushRecentPair(category, sourceUnit.id, unitId);
+    playTick(soundEnabled);
+  };
+
+  const handleSelectRecentPair = (pair: RecentPair) => {
+    setCategory(pair.category);
+    setSourceUnitId(pair.sourceUnitId);
+    setTargetUnitId(pair.targetUnitId);
+    setInputValue(CATEGORY_MAP[pair.category].defaultValue);
+    setGuessRevealed(false);
+    playTick(soundEnabled);
+  };
+
+  const handleGuessReveal = (tier: GuessTier) => {
+    setGuessRevealed(true);
+    if (tier === 'spot-on') {
+      setGuessStreak((s) => s + 1);
+      playSpotOnChime(soundEnabled);
+    } else if (tier === 'close') {
+      playWarmChime(soundEnabled);
+    } else {
+      setGuessStreak(0);
+      playTick(soundEnabled);
+    }
+  };
+
+  const handleInputChange = (next: string) => {
+    setInputValue(next);
+    if (guessMode) setGuessRevealed(false);
   };
 
   return (
     <div className="app-shell">
-      <HeaderBar theme={theme} onToggleTheme={handleToggleTheme} />
+      <HeaderBar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        guessMode={guessMode}
+        onToggleGuessMode={handleToggleGuessMode}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
+      />
 
       <main className="main-content">
         <CategoryPills
@@ -127,6 +227,14 @@ export function App() {
           onOpenMore={() => setIsCategoryPickerOpen(true)}
         />
 
+        {recentPairs.length > 0 && (
+          <RecentPairs
+            pairs={recentPairs}
+            activeKey={activePairKey}
+            onSelectPair={handleSelectRecentPair}
+          />
+        )}
+
         {mode === 'numberBase' && <NumberBaseCard />}
         {mode === 'cooking' && <CookingCard />}
         {mode === 'shoeSize' && <ShoeSizeCard />}
@@ -134,7 +242,7 @@ export function App() {
           <>
             <ConverterCard
               inputValue={inputValue}
-              onInputChange={setInputValue}
+              onInputChange={handleInputChange}
               sourceUnit={sourceUnit}
               targetUnit={targetUnit}
               convertedValue={convertedValue}
@@ -144,19 +252,35 @@ export function App() {
               swapCount={swapCount}
               showMultipliers={showMultipliers}
               onScaleInput={handleScaleInput}
+              isMasked={isOutputMasked}
             />
+
+            {guessMode && (
+              <GuessModePanel
+                key={`${activePairKey}-${inputValue}`}
+                actualValue={convertedValue}
+                targetSymbol={targetUnit.symbol}
+                streak={guessStreak}
+                isRevealed={guessRevealed}
+                onReveal={handleGuessReveal}
+                onTryAgain={() => setGuessRevealed(false)}
+              />
+            )}
 
             <ComparisonBadge
               comparison={comparison}
               includeFun={includeFun}
-              onToggleFun={() => setIncludeFun((prev) => !prev)}
+              onToggleFun={() => {
+                setIncludeFun((prev) => !prev);
+                playTick(soundEnabled);
+              }}
             />
 
             <TactileScrubber
               category={category}
               sourceUnit={sourceUnit}
               numericValue={numericInput}
-              onValueChange={setInputValue}
+              onValueChange={handleInputChange}
             />
 
             {activeCategoryDef.note && (
@@ -165,13 +289,15 @@ export function App() {
               </p>
             )}
 
-            <MultiUnitGrid
-              units={categoryUnits}
-              sourceUnit={sourceUnit}
-              targetUnit={targetUnit}
-              numericValue={numericInput}
-              onPromoteTarget={handlePromoteTarget}
-            />
+            {!isOutputMasked && (
+              <MultiUnitGrid
+                units={categoryUnits}
+                sourceUnit={sourceUnit}
+                targetUnit={targetUnit}
+                numericValue={numericInput}
+                onPromoteTarget={handlePromoteTarget}
+              />
+            )}
           </>
         )}
 

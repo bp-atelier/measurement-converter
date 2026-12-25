@@ -14,6 +14,7 @@ interface ConverterCardProps {
   swapCount: number;
   showMultipliers?: boolean;
   onScaleInput?: (multiplier: number) => void;
+  isMasked?: boolean;
 }
 
 const MULTIPLIERS = [0.5, 2, 3];
@@ -30,6 +31,7 @@ export function ConverterCard({
   swapCount,
   showMultipliers = false,
   onScaleInput,
+  isMasked = false,
 }: ConverterCardProps) {
   const safeTarget = convertedValue ?? 0;
   const rollingValue = useRollingNumber(safeTarget, 320);
@@ -141,12 +143,12 @@ export function ConverterCard({
       </div>
 
       {/* Target output zone */}
-      <div className="converter-zone output-zone">
-        {convertedValue !== null && (
+      <div className={`converter-zone output-zone ${isMasked ? 'is-masked' : ''}`}>
+        {convertedValue !== null && !isMasked && (
           <span key={shimmerKey} className="shimmer-overlay" aria-hidden="true" />
         )}
         <div className="zone-header">
-          <span className="zone-label">Equals</span>
+          <span className="zone-label">{isMasked ? 'Hidden' : 'Equals'}</span>
           <button
             id="target-unit-pill"
             type="button"
@@ -166,8 +168,12 @@ export function ConverterCard({
         </div>
 
         <div className="output-display" role="status" aria-live="polite" aria-atomic="true">
-          <span className={`output-number ${convertedValue === null ? 'is-empty' : ''}`}>
-            {convertedValue === null ? '—' : formatNumber(rollingValue)}
+          <span
+            className={`output-number ${convertedValue === null ? 'is-empty' : ''} ${
+              isMasked ? 'is-blurred' : ''
+            }`}
+          >
+            {isMasked ? '???' : convertedValue === null ? '—' : formatNumber(rollingValue)}
           </span>
           <span className="output-unit-symbol">{targetUnit.symbol}</span>
         </div>
