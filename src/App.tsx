@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CategoryPickerModal } from './components/CategoryPickerModal';
 import { CategoryPills } from './components/CategoryPills';
+import { ComparisonBadge } from './components/ComparisonBadge';
 import { ConverterCard } from './components/ConverterCard';
 import { HeaderBar, type ThemeMode } from './components/HeaderBar';
+import { MultiUnitGrid } from './components/MultiUnitGrid';
 import {
   CookingCard,
   NumberBaseCard,
   ShoeSizeCard,
 } from './components/SpecialConverterCard';
+import { TactileScrubber } from './components/TactileScrubber';
 import { UnitPickerModal } from './components/UnitPickerModal';
 import {
   CATEGORY_MAP,
@@ -16,12 +19,14 @@ import {
   type CategoryId,
 } from './data/units';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { convert, parseNumericInput } from './utils/convert';
+import { pickBestComparison } from './utils/compare';
+import { convert, parseNumericInput, toBase } from './utils/convert';
 
 type PickerTarget = 'source' | 'target' | null;
 
 export function App() {
   const [theme, setTheme] = useLocalStorage<ThemeMode>('pip-scale-theme', 'light');
+  const [includeFun, setIncludeFun] = useLocalStorage<boolean>('pip-scale-fun-units', true);
   const [category, setCategory] = useState<CategoryId>('weight');
   const [sourceUnitId, setSourceUnitId] = useState<string>(CATEGORY_MAP.weight.defaultSourceId);
   const [targetUnitId, setTargetUnitId] = useState<string>(CATEGORY_MAP.weight.defaultTargetId);
@@ -52,6 +57,18 @@ export function App() {
     return convert(numericInput, sourceUnit.id, targetUnit.id);
   }, [mode, numericInput, sourceUnit, targetUnit]);
 
+  const comparison = useMemo(() => {
+    if (mode !== 'standard' || numericInput === null || !sourceUnit) return null;
+    try {
+      const baseValue = toBase(numericInput, sourceUnit.id);
+      return pickBestComparison(category, baseValue, includeFun);
+    } catch {
+      return null;
+    }
+  }, [mode, category, numericInput, sourceUnit, includeFun]);
+
+  const showMultipliers = category === 'weight' || category === 'volume';
+
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
@@ -73,6 +90,12 @@ export function App() {
     setSwapCount((count) => count + 1);
   };
 
+  const handleScaleInput = (multiplier: number) => {
+    const base = numericInput ?? 1;
+    const scaled = Math.round(base * multiplier * 10000) / 10000;
+    setInputValue(String(scaled));
+  };
+
   const handleSelectUnit = (unitId: string) => {
     if (!sourceUnit || !targetUnit) return;
     if (pickerTarget === 'source') {
@@ -86,6 +109,11 @@ export function App() {
       }
       setTargetUnitId(unitId);
     }
+  };
+
+  const handlePromoteTarget = (unitId: string) => {
+    if (unitId === sourceUnit?.id) return;
+    setTargetUnitId(unitId);
   };
 
   return (
@@ -103,20 +131,51 @@ export function App() {
         {mode === 'cooking' && <CookingCard />}
         {mode === 'shoeSize' && <ShoeSizeCard />}
         {mode === 'standard' && sourceUnit && targetUnit && (
-          <ConverterCard
-            inputValue={inputValue}
-            onInputChange={setInputValue}
-            sourceUnit={sourceUnit}
-            targetUnit={targetUnit}
-            convertedValue={convertedValue}
-            onOpenSourcePicker={() => setPickerTarget('source')}
-            onOpenTargetPicker={() => setPickerTarget('target')}
-            onSwapUnits={handleSwapUnits}
-            swapCount={swapCount}
-          />
+          <>
+            <ConverterCard
+              inputValue={inputValue}
+              onInputChange={setInputValue}
+              sourceUnit={sourceUnit}
+              targetUnit={targetUnit}
+              convertedValue={convertedValue}
+              onOpenSourcePicker={() => setPickerTarget('source')}
+              onOpenTargetPicker={() => setPickerTarget('target')}
+              onSwapUnits={handleSwapUnits}
+              swapCount={swapCount}
+              showMultipliers={showMultipliers}
+              onScaleInput={handleScaleInput}
+            />
+
+            <ComparisonBadge
+              comparison={comparison}
+              includeFun={includeFun}
+              onToggleFun={() => setIncludeFun((prev) => !prev)}
+            />
+
+            <TactileScrubber
+              category={category}
+              sourceUnit={sourceUnit}
+              numericValue={numericInput}
+              onValueChange={setInputValue}
+            />
+
+            {activeCategoryDef.note && (
+              <p className="category-note" role="note">
+                <span aria-hidden="true">ℹ️</span> {activeCategoryDef.note}
+              </p>
+            )}
+
+            <MultiUnitGrid
+              units={categoryUnits}
+              sourceUnit={sourceUnit}
+              targetUnit={targetUnit}
+              numericValue={numericInput}
+              onPromoteTarget={handlePromoteTarget}
+            />
+          </>
         )}
 
-        {activeCategoryDef.note && (
+        {mode !== 'standard' && activeCategoryDef.note && (
           <p className="category-note" role="note">
             <span aria-hidden="true">ℹ️</span> {activeCategoryDef.note}
           </p>

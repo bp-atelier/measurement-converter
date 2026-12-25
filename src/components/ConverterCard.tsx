@@ -12,7 +12,11 @@ interface ConverterCardProps {
   onOpenTargetPicker: () => void;
   onSwapUnits: () => void;
   swapCount: number;
+  showMultipliers?: boolean;
+  onScaleInput?: (multiplier: number) => void;
 }
+
+const MULTIPLIERS = [0.5, 2, 3];
 
 export function ConverterCard({
   inputValue,
@@ -24,6 +28,8 @@ export function ConverterCard({
   onOpenTargetPicker,
   onSwapUnits,
   swapCount,
+  showMultipliers = false,
+  onScaleInput,
 }: ConverterCardProps) {
   const safeTarget = convertedValue ?? 0;
   const rollingValue = useRollingNumber(safeTarget, 320);
@@ -93,6 +99,23 @@ export function ConverterCard({
             {sourceUnit.symbol}
           </span>
         </div>
+
+        {showMultipliers && onScaleInput && (
+          <div className="multiplier-row" role="group" aria-label="Recipe scale multipliers">
+            <span className="multiplier-label">Scale</span>
+            {MULTIPLIERS.map((factor) => (
+              <button
+                key={factor}
+                id={`multiplier-btn-${String(factor).replace('.', '_')}`}
+                type="button"
+                className="multiplier-pill"
+                onClick={() => onScaleInput(factor)}
+              >
+                ×{factor}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Swap divider */}

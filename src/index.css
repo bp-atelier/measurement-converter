@@ -1013,3 +1013,351 @@ button.special-result-tile:hover {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Slice 3 — Layer 2 Tactile Delight Styles
+   ========================================================================== */
+
+/* Multiplier Pills */
+.multiplier-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.multiplier-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.multiplier-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-pill);
+  transition:
+    transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.multiplier-pill:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-focus);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.multiplier-pill:active {
+  transform: scale(0.94);
+}
+
+/* Comparison Badge */
+.comparison-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pill);
+}
+
+.comparison-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.comparison-prefix {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.comparison-value {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.fun-toggle-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.fun-toggle-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-focus);
+}
+
+.fun-toggle-pill.is-active {
+  background: var(--accent-soft);
+  border-color: var(--border-focus);
+  color: var(--accent);
+}
+
+/* Tactile Scrubber / Thermometer Card */
+.scrubber-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 14px;
+  border-radius: 22px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pill);
+}
+
+.scrubber-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scrubber-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.scrubber-range-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.temp-pill-readout {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #231f2e;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.18s ease;
+}
+
+.ruler-track-wrap,
+.thermo-track-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tactile-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-input);
+  box-shadow: var(--shadow-input-inset);
+  cursor: pointer;
+}
+
+.thermo-range {
+  background: linear-gradient(
+    90deg,
+    #78b4fa 0%,
+    #92d6f8 22%,
+    #a8e6cf 38%,
+    #ffe1a8 58%,
+    #ff9a8b 82%,
+    #f26f72 100%
+  );
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.tactile-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-card-strong);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tactile-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.tactile-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-card-strong);
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ruler-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 11px;
+}
+
+.ruler-tick {
+  width: 1.5px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+}
+
+.ruler-tick.is-major {
+  height: 9px;
+  background: var(--text-muted);
+  opacity: 0.6;
+}
+
+.scrubber-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Multi-Unit Live Grid */
+.multi-unit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.multi-unit-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.multi-unit-title {
+  margin: 0;
+  font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.multi-unit-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.multi-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.multi-unit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-pill);
+  text-align: left;
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.multi-unit-card:hover {
+  background: var(--surface-card-strong);
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+}
+
+.multi-unit-card.is-target {
+  background: var(--accent-soft);
+  border-color: var(--border-focus);
+}
+
+.multi-unit-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.multi-unit-emoji {
+  font-size: 1rem;
+}
+
+.multi-unit-symbol {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+}
+
+.multi-unit-value {
+  font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.multi-unit-name {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+@media (min-width: 600px) {
+  .multi-unit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
