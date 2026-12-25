@@ -1997,3 +1997,121 @@ button.special-result-tile:hover {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Full-Screen Safe-Area PWA, Mobile Modal Search, Output Stability & Thermo Ticks
+   ========================================================================== */
+
+html {
+  background-color: var(--bg-base);
+}
+
+.app-shell {
+  padding-top: max(28px, calc(env(safe-area-inset-top) + 16px));
+  padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 28px));
+  padding-left: max(18px, calc(env(safe-area-inset-left) + 12px));
+  padding-right: max(18px, calc(env(safe-area-inset-right) + 12px));
+}
+
+/* Output display never wraps unit symbol down/up while dragging slider */
+.output-display {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.output-number {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: clamp(1.65rem, 6.8vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.output-unit-symbol {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Mobile modals pin to top so search results sit ABOVE virtual keyboard */
+@media (max-width: 599px) {
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal-sheet {
+    border-radius: 26px;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    padding: 12px 16px 18px;
+  }
+
+  .modal-grabber {
+    display: none;
+  }
+}
+
+.modal-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Exact proportional thermometer ticks and milestone labels */
+.thermo-ticks {
+  position: relative;
+  height: 7px;
+  margin: 0 12px;
+}
+
+.thermo-tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0.65;
+  transform: translateX(-50%);
+}
+
+.thermo-scale-labels {
+  position: relative;
+  height: 16px;
+  margin: 0 12px;
+}
+
+.thermo-milestone-label {
+  position: absolute;
+  top: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.thermo-milestone-label.align-start {
+  transform: translateX(-10px);
+}
+
+.thermo-milestone-label.align-center {
+  transform: translateX(-50%);
+}
+
+.thermo-milestone-label.align-end {
+  transform: translateX(calc(-100% + 10px));
+}
+
+@media (max-width: 599px) {
+  .more-pill.is-floating {
+    position: relative;
+  }
+
+  .more-pill-chevron {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    margin-left: 0;
+    font-size: 0.62rem;
+  }
+}

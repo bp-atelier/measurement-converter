@@ -36,8 +36,18 @@ export function ConverterCard({
 }: ConverterCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const safeTarget = convertedValue ?? 0;
-  const rollingValue = useRollingNumber(safeTarget, 320);
+  const rollingValue = useRollingNumber(safeTarget, 220);
   const shimmerKey = `${sourceUnit.id}-${targetUnit.id}-${convertedValue ?? 'empty'}`;
+
+  // Match displayed decimal precision to target so integer conversions never flash 4 extra decimals mid-roll
+  const targetIsInteger =
+    convertedValue !== null && Math.abs(convertedValue - Math.round(convertedValue)) < 1e-6;
+  const displayedNumber =
+    convertedValue === null
+      ? '—'
+      : targetIsInteger
+        ? formatNumber(Math.round(rollingValue), 0)
+        : formatNumber(rollingValue, Math.abs(convertedValue) >= 1000 ? 2 : 4);
 
   const handleClear = () => {
     onInputChange('');
@@ -179,7 +189,7 @@ export function ConverterCard({
               isMasked ? 'is-blurred' : ''
             }`}
           >
-            {isMasked ? '???' : convertedValue === null ? '—' : formatNumber(rollingValue)}
+            {isMasked ? '???' : displayedNumber}
           </span>
           <span className="output-unit-symbol">{targetUnit.symbol}</span>
         </div>

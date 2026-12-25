@@ -97,7 +97,7 @@ export function formatNumber(value: number, maxDecimals = 4): string {
 
   const decimals = abs < 0.001 ? Math.max(maxDecimals, 6) : maxDecimals;
   const fixed = normalized.toFixed(decimals);
-  const trimmed = fixed.replace(/\.?0+$/, '');
+  const trimmed = fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
 
   const [intPart, fracPart] = trimmed.split('.');
   const formattedInt = Number(intPart).toLocaleString('en-US');

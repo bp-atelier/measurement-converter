@@ -7,6 +7,7 @@ export interface GuessFeedback {
   tier: GuessTier;
   errorPct: number;
   message: string;
+  answerLine: string;
 }
 
 interface GuessModePanelProps {
@@ -44,27 +45,40 @@ export function GuessModePanel({
     const guessNum = parseNumericInput(guessRaw);
     if (guessNum === null) return;
 
+    const absDiff = Math.abs(guessNum - actualValue);
     const denom = Math.abs(actualValue || 1);
-    const errorPct = (Math.abs(guessNum - actualValue) / denom) * 100;
+    const errorPct = (absDiff / denom) * 100;
+    const formattedActual = `${formatNumber(actualValue)} ${targetSymbol}`;
+
+    const isExact = absDiff < 1e-6 || errorPct < 0.05;
     const roundedPct =
-      errorPct < 0.1 ? '0' : errorPct < 10 ? errorPct.toFixed(1) : Math.round(errorPct).toString();
+      errorPct < 1 ? errorPct.toFixed(2).replace(/\.?0+$/, '') : errorPct < 10 ? errorPct.toFixed(1).replace(/\.0$/, '') : Math.round(errorPct).toString();
 
     let tier: GuessTier;
     let message: string;
+    let answerLine: string;
 
-    if (errorPct <= 5) {
+    if (isExact) {
+      tier = 'spot-on';
+      message = 'Bingo! Exact match! 🎯';
+      answerLine = `That’s the exact answer: ${formattedActual}`;
+      setConfettiBurstKey((k) => k + 1);
+    } else if (errorPct <= 5) {
       tier = 'spot-on';
       message = `Spot on! Only ${roundedPct}% off!`;
+      answerLine = `Answer: ${formattedActual}`;
       setConfettiBurstKey((k) => k + 1);
     } else if (errorPct <= 15) {
       tier = 'close';
       message = `So close! Off by ${roundedPct}%`;
+      answerLine = `Answer: ${formattedActual}`;
     } else {
       tier = 'miss';
       message = `Good try! Off by ${roundedPct}%`;
+      answerLine = `Answer: ${formattedActual}`;
     }
 
-    setFeedback({ tier, errorPct, message });
+    setFeedback({ tier, errorPct, message, answerLine });
     onReveal(tier);
   };
 
@@ -132,13 +146,15 @@ export function GuessModePanel({
           </button>
         </form>
       ) : (
-        <div className={`guess-feedback tier-${feedback?.tier ?? 'close'}`} role="status" aria-live="polite">
+        <div
+          className={`guess-feedback tier-${feedback?.tier ?? 'close'}`}
+          role="status"
+          aria-live="polite"
+        >
           <div className="guess-feedback-text">
             <strong>{feedback?.message}</strong>
-            {actualValue !== null && (
-              <span className="guess-actual-note">
-                Actual: {formatNumber(actualValue)} {targetSymbol}
-              </span>
+            {feedback?.answerLine && (
+              <span className="guess-actual-note">{feedback.answerLine}</span>
             )}
           </div>
           <button

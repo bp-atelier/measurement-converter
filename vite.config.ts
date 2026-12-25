@@ -8,22 +8,47 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: [
+        'favicon.svg',
+        'apple-touch-icon.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+        'pwa-maskable-512x512.png',
+      ],
       manifest: {
-        name: 'Pip & Scale — Playful Measurement Converter',
+        name: 'Pip & Scale — Measurement Converter',
         short_name: 'Pip & Scale',
         description:
-          'A cozy, tactile, offline-first measurement converter for weight, length, volume, and temperature.',
-        theme_color: '#f5effc',
-        background_color: '#f5effc',
+          'A cozy, tactile, offline-first measurement converter with 42 categories across 5 domains.',
+        theme_color: '#f7f3fc',
+        background_color: '#f7f3fc',
         display: 'standalone',
+        orientation: 'portrait',
         start_url: './',
+        scope: './',
         icons: [
+          {
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
           {
             src: 'favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
           },
         ],
       },

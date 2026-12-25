@@ -25,6 +25,7 @@ function CategoryPickerModalInner({
 }: CategoryPickerModalProps) {
   const [query, setQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const isFinePointer =
@@ -113,12 +114,15 @@ function CategoryPickerModalInner({
             className="modal-search-input"
             placeholder="Search pressure, shoe, hex, currency, area..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (listRef.current) listRef.current.scrollTop = 0;
+            }}
             aria-label="Search measurement categories"
           />
         </div>
 
-        <div className="modal-list category-modal-list">
+        <div ref={listRef} className="modal-list category-modal-list">
           {groupedResults.length === 0 ? (
             <p className="modal-empty">No categories match &ldquo;{query}&rdquo;.</p>
           ) : (

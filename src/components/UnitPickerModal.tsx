@@ -24,6 +24,7 @@ function UnitPickerModalInner({
 }: UnitPickerModalProps) {
   const [query, setQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const isFinePointer =
@@ -113,12 +114,15 @@ function UnitPickerModalInner({
             className="modal-search-input"
             placeholder="Search unit name or symbol..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (listRef.current) listRef.current.scrollTop = 0;
+            }}
             aria-label="Search units"
           />
         </div>
 
-        <div className="modal-list" role="listbox" aria-label={title}>
+        <div ref={listRef} className="modal-list" role="listbox" aria-label={title}>
           {filteredUnits.length === 0 ? (
             <p className="modal-empty">No units match &ldquo;{query}&rdquo;.</p>
           ) : (
