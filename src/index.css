@@ -1704,8 +1704,8 @@ button.special-result-tile:hover {
 
 /* About / Support / Contact Modal */
 .about-modal-sheet {
-  max-width: 520px;
-  max-height: 86dvh;
+  max-width: 480px;
+  max-height: calc(100dvh - 24px);
 }
 
 .about-header-left {
@@ -1832,79 +1832,137 @@ button.special-result-tile:hover {
 }
 
 /* Support My Work View */
-.support-view,
+.support-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .contact-view {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
+.support-intro {
+  text-align: center;
+  padding: 2px 6px 0;
+}
+
+.support-kicker {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.support-lead {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
 .upi-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 20px;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
 }
 
 .upi-qr-img {
-  width: 180px;
-  height: 180px;
-  border-radius: 16px;
+  width: clamp(128px, 22vh, 164px);
+  height: clamp(128px, 22vh, 164px);
+  border-radius: 14px;
   object-fit: contain;
   background: #ffffff;
-  padding: 8px;
+  padding: 6px;
 }
 
-.upi-qr-placeholder {
-  width: 180px;
-  height: 180px;
-  border-radius: 18px;
-  border: 2px dashed var(--border-focus);
-  background: var(--surface-input);
+.upi-caption {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.upi-details-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--text-secondary);
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
 }
 
-.qr-placeholder-icon {
-  font-size: 2.2rem;
-  opacity: 0.65;
-}
-
-.qr-placeholder-label {
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.qr-placeholder-sub {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.upi-id-row {
-  width: 100%;
+.upi-detail-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
-  border-radius: 14px;
-  background: var(--surface-input);
-  border: 1px solid var(--border-subtle);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.upi-detail-row:last-child {
+  border-bottom: none;
+}
+
+.upi-detail-label {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.upi-detail-value {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.upi-id-copy-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .upi-id-text {
-  font-size: 0.86rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-primary);
   word-break: break-all;
+}
+
+.support-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .support-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.support-closing {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 /* Contact Me View */

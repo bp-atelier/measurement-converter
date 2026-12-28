@@ -33,7 +33,7 @@ function AboutModalInner({ onClose }: { onClose: () => void }) {
   const handleCopyUpi = () => {
     void navigator.clipboard?.writeText(ABOUT_CONFIG.upiId).then(() => {
       setCopiedUpi(true);
-      window.setTimeout(() => setCopiedUpi(false), 2000);
+      window.setTimeout(() => setCopiedUpi(false), 1800);
     });
   };
 
@@ -159,54 +159,70 @@ function AboutModalInner({ onClose }: { onClose: () => void }) {
 
           {view === 'support' && (
             <div className="support-view">
-              <div className="about-intro-card">
-                <p className="about-description">
-                  Most people won&rsquo;t even open this section — so truly, thank you for
-                  using <strong>{ABOUT_CONFIG.appName}</strong>! Keeping these apps free,
-                  ad-free, and private takes time and care. Any tip, big or small, is a
-                  massive help and keeps new tools coming.
+              <div className="support-intro">
+                <span className="support-kicker">With Gratitude</span>
+                <p className="support-lead">
+                  <strong>{ABOUT_CONFIG.appName}</strong> is free, ad-free, and private.
+                  Any tip, big or small, helps keep new tools coming.
                 </p>
               </div>
 
               <div className="upi-card">
-                {ABOUT_CONFIG.upiQrImageUrl ? (
-                  <img
-                    src={ABOUT_CONFIG.upiQrImageUrl}
-                    alt="UPI QR Code"
-                    className="upi-qr-img"
-                  />
-                ) : (
-                  <div className="upi-qr-placeholder" aria-label="UPI QR Code placeholder">
-                    <span className="qr-placeholder-icon" aria-hidden="true">
-                      ▣
-                    </span>
-                    <span className="qr-placeholder-label">UPI QR Code</span>
-                    <span className="qr-placeholder-sub">Placeholder — coming soon</span>
-                  </div>
-                )}
+                <img
+                  src={ABOUT_CONFIG.upiQrImageUrl}
+                  alt="UPI QR Code for Bishal Poonia"
+                  className="upi-qr-img"
+                />
+                <span className="upi-caption">{ABOUT_CONFIG.supportedApps}</span>
+              </div>
 
-                <div className="upi-id-row">
-                  <span className="upi-id-text">{ABOUT_CONFIG.upiId}</span>
-                  <button
-                    id="copy-upi-btn"
-                    type="button"
-                    className="mini-pill"
-                    onClick={handleCopyUpi}
-                  >
-                    {copiedUpi ? 'Copied ✓' : 'Copy'}
-                  </button>
+              <div className="upi-details-card">
+                <div className="upi-detail-row">
+                  <span className="upi-detail-label">Payee Name</span>
+                  <span className="upi-detail-value">{ABOUT_CONFIG.payeeName}</span>
+                </div>
+                <div className="upi-detail-row">
+                  <span className="upi-detail-label">UPI ID</span>
+                  <div className="upi-id-copy-wrap">
+                    <span className="upi-id-text">{ABOUT_CONFIG.upiId}</span>
+                    <button
+                      id="copy-upi-btn"
+                      type="button"
+                      className="mini-pill"
+                      onClick={handleCopyUpi}
+                    >
+                      {copiedUpi ? '✓ Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+                <div className="upi-detail-row">
+                  <span className="upi-detail-label">Note</span>
+                  <span className="upi-detail-value">{ABOUT_CONFIG.upiNote}</span>
                 </div>
               </div>
 
-              <a
-                id="bmac-btn"
-                className="about-btn wide-btn primary-btn"
-                href={ABOUT_CONFIG.buyMeACoffeeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span aria-hidden="true">☕</span> Buy Me a Coffee
-              </a>
+              <div className="support-actions-grid">
+                <a
+                  id="open-upi-btn"
+                  className="about-btn primary-btn"
+                  href={ABOUT_CONFIG.upiDeepLink}
+                >
+                  <span aria-hidden="true">₹</span> Open UPI App
+                </a>
+                <a
+                  id="bmac-btn"
+                  className="about-btn secondary-btn"
+                  href={ABOUT_CONFIG.buyMeACoffeeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span aria-hidden="true">☕</span> Buy Me a Coffee
+                </a>
+              </div>
+
+              <p className="support-closing">
+                Thank you sincerely for your kindness and support.
+              </p>
             </div>
           )}
 
