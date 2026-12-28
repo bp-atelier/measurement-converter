@@ -1,0 +1,36 @@
+{
+  "slug": "Measurement Converter",
+  "name": {
+    "en": "My New PWA",
+    "hi": "मेरा नया ऐप"
+  },
+  "badge": {
+    "en": "New",
+    "hi": "नया"
+  },
+  "tags": [
+    "Offline-First",
+    "Utility"
+  ],
+  "shortDesc": {
+    "en": "One-line description of what this app does.",
+    "hi": "यह ऐप क्या करता है।"
+  },
+  "longDesc": {
+    "en": [
+      "First paragraph about the app."
+    ],
+    "hi": [
+      "ऐप के बारे में पहला पैराग्राफ।"
+    ]
+  },
+  "reviews": [
+    {
+      "text": {
+        "en": "Simple and fast!",
+        "hi": "सरल और तेज़!"
+      },
+      "author": "Reader"
+    }
+  ]
+}
