@@ -1,0 +1,59 @@
+{
+  "name": "Pip & Scale",
+  "tagline": "Unit conversions that actually feel nice to touch.",
+  "cardSummary": "A cozy, offline-first measurement converter with 42 categories, real-world comparisons, a tactile thermometer, and a guess game.",
+  "categories": [
+    "Utilities",
+    "Productivity",
+    "Education"
+  ],
+  "tags": [
+    "unit converter",
+    "offline-first",
+    "measurement",
+    "calculator",
+    "cooking",
+    "currency",
+    "dark mode"
+  ],
+  "highlights": [
+    "100% Offline",
+    "42 Categories",
+    "No Ads or Tracking",
+    "Light & Dark Themes"
+  ],
+  "shareCopy": "Finally found a unit converter that doesn't bury me in ads—it's called Pip & Scale, works offline across 42 categories, even compares weights to grapes and cats, and has a little Make a Guess mode with confetti.",
+  "cover": "storefront/cover.png",
+  "screenshots": [
+    {
+      "file": "storefront/screenshots/01-hero.png",
+      "caption": "Numbers you can picture: instant rolling conversions with a Feels like badge, recipe multipliers, and a tactile ruler.",
+      "alt": "Pip & Scale light theme converting 4.5 grams to 0.1587 ounces with a Feels like grape comparison badge and ruler slider"
+    },
+    {
+      "file": "storefront/screenshots/02-core-flow.png",
+      "caption": "A thermometer you can drag: slide from -40 °C to 220 °C with proportional ticks and live milestone labels.",
+      "alt": "Pip & Scale converting 180 degrees Celsius to 356 degrees Fahrenheit with the color-shifting thermometer gauge"
+    },
+    {
+      "file": "storefront/screenshots/03-standout-feature.png",
+      "caption": "Turn quick math into a micro-game: blur the answer behind ??? and test your instincts with Make a Guess mode.",
+      "alt": "Pip & Scale Make a Guess mode hiding the result of 10 kg to lb behind blurred question marks"
+    },
+    {
+      "file": "storefront/screenshots/04-theme-or-customization.png",
+      "caption": "Easy on midnight eyes: flip to Serene Dim Dark for soft charcoal surfaces and gentle moonlight contrast.",
+      "alt": "Pip & Scale in Serene Dim Dark theme converting 22 degrees Celsius to 71.6 degrees Fahrenheit"
+    },
+    {
+      "file": "storefront/screenshots/05-payoff.png",
+      "caption": "Rewarding down to the decimal: hit a spot-on guess and watch confetti fall as your streak climbs.",
+      "alt": "Pip & Scale Make a Guess spot-on reveal for 10 kg to 22.0462 lb with confetti and Streak 1 badge"
+    },
+    {
+      "file": "storefront/screenshots/06-categories.png",
+      "caption": "42 categories, zero clutter: search everyday, engineering, digital, electrical, and lifestyle units in one modal.",
+      "alt": "Pip & Scale All Categories modal displaying 42 searchable measurement categories grouped by domain"
+    }
+  ]
+}
