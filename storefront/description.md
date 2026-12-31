@@ -13,7 +13,7 @@ Drag the ruler slider to explore numbers by feel instead of retyping. Flip to Te
 ## What's Inside
 
 - **42 Categories Across 5 Domains:** Jump from everyday essentials (Weight, Length, Volume, Area, Temperature, Time) to Engineering & Physics, Digital & Computing, Electricity/Light/Chem, and Practical & Lifestyle—all searchable from a single quick modal.
-- **Real-World "Feels Like" Comparisons:** Instant gut-check context for Weight, Length, Volume, and Temperature so `22 °C` immediately reads as cozy room temperature and `4.5 g` feels like roughly a grape.
+- **Real-World "Feels Like" Comparisons:** Instant gut-check context for Weight, Length, Volume, and Temperature so `22 °C` immediately reads as cozy room temperature and `182 g` feels like roughly a medium apple.
 - **Adaptive Tactile Ruler & Thermometer:** Scrub through values with dynamic tick marks, or drag the color-shifting `-40 °C` to `220 °C` thermometer gauge with proportional milestones in your active unit.
 - **3 Specialized Converters Built Right In:** Switch smoothly to **Number Bases & Roman Numerals** (Binary, Octal, Decimal, Hex, Roman), **Cooking & Baking** (ingredient-specific weight-to-volume ratios), and **Shoe Sizes** (Men's & Women's across US, UK, EU, IN, and foot cm).
 - **166 Currencies, Completely Offline:** Reference rates are bundled right inside the app (static snapshot dated 2026-12-25) so checking rough travel math works on an airplane with zero roaming data.
@@ -43,7 +43,7 @@ Drag the ruler slider to explore numbers by feel instead of retyping. Flip to Te
 
 ## Screenshot Walkthrough
 
-![Active weight conversion showing 4.5 g to 0.1587 oz with Feels like grape comparison, scale multipliers, and tactile ruler](./screenshots/01-hero.png)
+![Active weight conversion showing 182 g to 6.4199 oz with Feels like 1 medium apple comparison, scale multipliers, and tactile ruler](./screenshots/01-hero.png)
 **Numbers you can picture:** Instant rolling conversions paired with a "Feels like" comparison, recipe multipliers, and a tactile ruler slider.
 
 ![Temperature conversion showing 180 °C to 356 °F with warm thermometer gauge and proportional milestone ticks](./screenshots/02-core-flow.png)
