@@ -9,8 +9,6 @@ export const ABOUT_CONFIG = {
   upiId: '7742059898@ptsbi',
   upiNote: 'Tip for Pip & Scale',
   supportedApps: 'GPay · PhonePe · Paytm · BHIM',
-  upiDeepLink:
-    'upi://pay?pa=7742059898%40ptsbi&pn=Bishal%20Poonia&tn=Tip%20for%20Pip%20%26%20Scale&cu=INR',
   upiQrImageUrl: './upi-qr.png',
   buyMeACoffeeUrl: 'https://buymeacoffee.com/beeshoepew',
   email: 'BeeShoePew@gmail.com',

@@ -201,17 +201,15 @@ function AboutModalInner({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
 
-              <div className="support-actions-grid">
-                <a
-                  id="open-upi-btn"
-                  className="about-btn primary-btn"
-                  href={ABOUT_CONFIG.upiDeepLink}
-                >
-                  <span aria-hidden="true">₹</span> Open UPI App
-                </a>
+              <p className="support-closing" style={{ marginTop: 8, marginBottom: 8 }}>
+                In India? Scan with any UPI app, or copy the UPI ID and paste it in Paytm / PhonePe
+                / GPay / BHIM. Outside India or paying by card/PayPal? Use Buy Me a Coffee.
+              </p>
+
+              <div className="support-actions-grid" style={{ gridTemplateColumns: '1fr' }}>
                 <a
                   id="bmac-btn"
-                  className="about-btn secondary-btn"
+                  className="about-btn primary-btn"
                   href={ABOUT_CONFIG.buyMeACoffeeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
